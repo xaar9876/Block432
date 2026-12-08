@@ -10,8 +10,8 @@ android {
         applicationId 'com.norman.block432'
         minSdk 29
         targetSdk 35
-        versionCode 3
-        versionName '2.1'
+        versionCode 4
+        versionName '2.2'
     }
 
     // Fixed key so every future build installs as an update over the last one.

@@ -8,7 +8,7 @@
   :root {
     --bg: #141417; --card: #1e1f24; --card2: #26282e; --line: #33363d;
     --text: #f1f1f3; --dim: #a3a6ae; --red: #e5484d; --red-bg: #3b1618;
-    --amber: #d39b2a; --green: #3fb950; --blue: #4c8dff; --map: #2c2f37;
+    --amber: #d39b2a; --green: #3fb950; --green-bg: #14301c; --blue: #4c8dff; --map: #2c2f37;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -21,11 +21,14 @@
   .tab { display: none; } .tab.on { display: block; }
   nav { display: flex; border-top: 1px solid var(--line); background: #18191d; }
   nav button { flex: 1; background: none; border: 0; color: var(--dim); padding: 10px 0 12px;
-    font: inherit; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
   nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
   nav button.on { color: var(--text); }
   .card { background: var(--card); border-radius: 16px; padding: 16px; margin: 10px 0; }
+  .card.warn { border: 1px solid var(--amber); }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .opt + .opt { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .t { font-weight: 600; }
   .big { font-size: 34px; font-weight: 700; }
   .dim { color: var(--dim); font-size: 14px; }
   .status { display: flex; gap: 10px; align-items: center; font-weight: 600; }
@@ -35,7 +38,10 @@
     padding: 10px 14px; font: inherit; font-size: 15px; }
   .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
   .btn.danger { color: var(--red); }
+  .btn.good { color: #7ee093; }
+  .btn.small { padding: 6px 10px; font-size: 13px; border-radius: 9px; }
   .btn:active { opacity: .7; }
+  .btn.full { width: 100%; text-align: left; margin-top: 8px; }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .switch { position: relative; width: 52px; height: 30px; flex: none; }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -44,8 +50,10 @@
     background: #fff; border-radius: 50%; transition: .2s; }
   .switch input:checked + span { background: var(--blue); }
   .switch input:checked + span:before { transform: translateX(22px); }
+  .switch input:disabled + span { opacity: .4; }
   .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .pill { background: var(--card2); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+  select { background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; }
   /* Map */
   #map { width: 100%; height: auto; display: block; touch-action: manipulation; }
   #map path { stroke: var(--bg); stroke-width: 1.2; fill: var(--map); cursor: pointer; }
@@ -58,8 +66,7 @@
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   input[type=search], input[type=tel] { width: 100%; background: var(--card2); border: 1px solid var(--line);
     color: var(--text); border-radius: 12px; padding: 12px; font: inherit; }
-  .slist { margin-top: 8px; }
-  .srow { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px;
+  .srow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 4px;
     border-bottom: 1px solid var(--line); }
   .srow:last-child { border-bottom: 0; }
   .count { font-size: 13px; color: var(--dim); }
@@ -67,7 +74,7 @@
   /* Sheet */
   #shade { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 5; }
   #sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); z-index: 6;
-    border-radius: 20px 20px 0 0; padding: 18px 16px 24px; max-height: 80%; overflow-y: auto;
+    border-radius: 20px 20px 0 0; padding: 18px 16px 24px; max-height: 85%; overflow-y: auto;
     transform: translateY(105%); transition: transform .2s; }
   #sheet.on { transform: none; } #shade.on { display: block; }
   .codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-top: 14px; }
@@ -76,17 +83,27 @@
   .code.on { background: var(--red-bg); border-color: var(--red); color: #ffb3b5; }
   /* Calls */
   .filters { display: flex; gap: 6px; margin: 4px 0 8px; }
-  .filters button { flex: 1; }
+  .filters button { flex: 1; padding: 9px 4px; }
   .filters .btn.on { background: var(--text); color: var(--bg); }
   .call { padding: 12px 2px; border-bottom: 1px solid var(--line); }
+  .call:active { background: var(--card); }
   .call .num { font-weight: 600; font-size: 17px; }
-  .tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; }
-  .tag.b { background: var(--red-bg); color: #ff9a9d; } .tag.a { background: #14301c; color: #7ee093; }
+  .tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+  .tag.b { background: var(--red-bg); color: #ff9a9d; } .tag.a { background: var(--green-bg); color: #7ee093; }
   .meta { color: var(--dim); font-size: 13px; margin-top: 3px; }
   .empty { color: var(--dim); text-align: center; padding: 30px 10px; }
   pre { white-space: pre-wrap; word-break: break-word; font: 11.5px/1.45 ui-monospace, Menlo, monospace;
-    background: #0d0d10; border-radius: 12px; padding: 12px; color: #cfd2d8; max-height: 62vh; overflow: auto; }
-  h2 { font-size: 18px; margin: 18px 4px 4px; }
+    background: #0d0d10; border-radius: 12px; padding: 12px; color: #cfd2d8; max-height: 55vh; overflow: auto; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); margin: 22px 4px 0; }
+  .result { margin-top: 12px; padding: 12px; border-radius: 12px; display: none; }
+  .result.b { background: var(--red-bg); } .result.a { background: var(--green-bg); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat { background: var(--card); border-radius: 14px; padding: 12px; }
+  .stat b { display: block; font-size: 24px; }
+  .bar { height: 6px; background: var(--card2); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--red); }
+  #toast { position: fixed; left: 16px; right: 16px; bottom: 84px; background: #f1f1f3; color: #111; z-index: 9;
+    padding: 12px 14px; border-radius: 12px; font-size: 14px; display: none; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
 </style>
 </head>
 <body>
@@ -98,43 +115,45 @@
 <main>
   <!-- HOME -->
   <section class="tab on" id="t-home">
-    <div class="card">
-      <div class="row">
-        <div class="status"><span class="dot" id="dot"></span><span id="statusText">Checking…</span></div>
+    <div class="card warn" id="fresh" style="display:none">
+      <div class="t">Reinstalled the app?</div>
+      <div class="dim">If you had Block 432 before, restore your settings and call history from your backup file.</div>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn primary" onclick="Android.restoreBackup()">Restore from backup</button>
+        <button class="btn" onclick="Android.dismissFresh(); refresh()">No, start fresh</button>
       </div>
+    </div>
+    <div class="card">
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">Checking…</span></div>
       <div id="setup" style="display:none;margin-top:12px">
         <div class="dim" id="setupList"></div>
         <button class="btn primary" style="margin-top:10px" onclick="Android.requestSetup()">Finish setup</button>
       </div>
     </div>
-    <div class="card row">
-      <div><div style="font-weight:600">Blocking on</div><div class="dim">Turn off to let every call ring</div></div>
-      <label class="switch"><input type="checkbox" id="enabled"><span></span></label>
+    <div class="stats">
+      <div class="stat"><span class="dim">Today</span><b id="sToday">0</b><span class="dim">blocked</span></div>
+      <div class="stat"><span class="dim">7 days</span><b id="sWeek">0</b><span class="dim">blocked</span></div>
+      <div class="stat"><span class="dim">All time</span><b id="sAll">0</b><span class="dim">blocked</span></div>
     </div>
+    <div class="dim" style="margin:6px 4px" id="lastBlocked"></div>
     <div class="card">
-      <div class="row">
-        <div><div style="font-weight:600">Block private / hidden numbers</div>
-          <div class="dim">Calls showing "Private", "Unknown" or no number</div></div>
-        <label class="switch"><input type="checkbox" id="blockPrivate"><span></span></label>
+      <div class="t">Test a number</div>
+      <div class="dim">See what would happen if this number called, without waiting for a real call.</div>
+      <input type="tel" id="testNum" placeholder="e.g. 713-555-1234" style="margin-top:10px">
+      <div class="row" style="margin-top:10px">
+        <label class="dim"><input type="checkbox" id="testSpoof"> Pretend it failed the spoof check</label>
       </div>
-      <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
-        <div><div style="font-weight:600">Block spoofed numbers</div>
-          <div class="dim" id="spoofNote">Any area code. Calls your carrier says failed its caller-number check</div></div>
-        <label class="switch"><input type="checkbox" id="blockSpoofed"><span></span></label>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn primary" onclick="runTest()">Test</button>
+        <button class="btn" onclick="runTest(true)">Test a private caller</button>
       </div>
-      <div class="dim" style="margin-top:12px">Saved contacts always ring.</div>
+      <div class="result" id="testResult"></div>
     </div>
     <div class="card">
-      <div class="dim">Calls blocked</div>
-      <div class="big" id="blockedCount">0</div>
-      <div class="dim" id="lastBlocked"></div>
-    </div>
-    <div class="card">
-      <div class="row"><div style="font-weight:600" id="codeSummary">Blocking 0 area codes</div>
+      <div class="row"><div class="t" id="codeSummary">Blocking 0 area codes</div>
         <button class="btn" onclick="go('map')">Edit</button></div>
       <div class="pills" id="statePills"></div>
     </div>
-    <div class="dim" style="text-align:center;margin-top:16px" id="version"></div>
   </section>
 
   <!-- MAP -->
@@ -153,9 +172,9 @@
       <div id="searchResult" style="margin-top:10px;display:none"></div>
     </div>
     <div class="card">
-      <div class="row"><div style="font-weight:600">All states</div>
+      <div class="row"><div class="t">All states</div>
         <button class="btn danger" onclick="clearAll()">Unblock all</button></div>
-      <div class="slist" id="stateList"></div>
+      <div id="stateList" style="margin-top:8px"></div>
     </div>
   </section>
 
@@ -166,6 +185,7 @@
       <button class="btn" data-f="blocked">Blocked</button>
       <button class="btn" data-f="allowed">Allowed</button>
     </div>
+    <div class="dim" style="margin:0 4px 4px">Tap a call to allow, block or call back.</div>
     <div id="calls"></div>
     <div class="btns" style="margin-top:14px">
       <button class="btn" onclick="shareCalls()">Share as spreadsheet (CSV)</button>
@@ -174,15 +194,83 @@
     <p class="dim">Shows calls Android sent to this app for screening. Android may skip calls from saved contacts, so those might not appear here.</p>
   </section>
 
-  <!-- LOG -->
-  <section class="tab" id="t-log">
-    <div class="btns" style="margin-bottom:10px">
-      <button class="btn" onclick="loadLog()">Refresh</button>
-      <button class="btn primary" onclick="shareLog()">Share log</button>
-      <button class="btn danger" onclick="clearLog()">Clear</button>
+  <!-- REPORT -->
+  <section class="tab" id="t-report">
+    <div class="filters" id="rangeBtns">
+      <button class="btn on" data-d="7">7 days</button>
+      <button class="btn" data-d="30">30 days</button>
+      <button class="btn" data-d="0">All</button>
     </div>
-    <pre id="log">Loading…</pre>
-    <p class="dim">If something goes wrong, tap Share log and send it to Claude.</p>
+    <div class="stats">
+      <div class="stat"><span class="dim">Calls</span><b id="rTotal">0</b></div>
+      <div class="stat"><span class="dim">Blocked</span><b id="rBlocked">0</b></div>
+      <div class="stat"><span class="dim">Allowed</span><b id="rAllowed">0</b></div>
+    </div>
+    <h2>Area codes calling you most</h2>
+    <div class="card" id="rAreas"></div>
+    <h2>Numbers calling you most</h2>
+    <div class="card" id="rNums"></div>
+    <h2>By state</h2>
+    <div class="card" id="rStates"></div>
+    <p class="dim">Use this to aim your blocking at where calls really come from. "Allowed, not a contact" means it rang through and wasn't saved.</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="tab" id="t-settings">
+    <h2>Blocking</h2>
+    <div class="card">
+      <div class="row opt"><div><div class="t">Blocking on</div><div class="dim">Turn off to let every call ring</div></div>
+        <label class="switch"><input type="checkbox" id="enabled"><span></span></label></div>
+      <div class="row opt"><div><div class="t">Let repeat callers through</div>
+          <div class="dim">If a blocked number calls again within 3 minutes, let it ring. Real people with something urgent call back; robocalls rarely do.</div></div>
+        <label class="switch"><input type="checkbox" id="repeatBypass"><span></span></label></div>
+      <div class="row opt"><div><div class="t">Block private / hidden numbers</div>
+          <div class="dim">Calls showing "Private", "Unknown" or no number</div></div>
+        <label class="switch"><input type="checkbox" id="blockPrivate"><span></span></label></div>
+      <div class="row opt"><div><div class="t">Block spoofed numbers</div>
+          <div class="dim" id="spoofNote">Any area code. Calls your carrier says failed its caller-number check</div></div>
+        <label class="switch"><input type="checkbox" id="blockSpoofed"><span></span></label></div>
+      <div class="dim" style="margin-top:12px">Saved contacts always ring.</div>
+    </div>
+
+    <h2>Your lists</h2>
+    <div class="card">
+      <button class="btn full" onclick="openList('allow')">Always allow · <span id="allowCount">0</span> numbers</button>
+      <button class="btn full" onclick="openList('block')">Always block · <span id="blockCount">0</span> numbers</button>
+    </div>
+
+    <h2>Notifications</h2>
+    <div class="card">
+      <div class="dim" id="notifyWarn" style="display:none;color:var(--amber);margin-bottom:10px">
+        Notifications are turned off for this app. <a href="#" style="color:var(--blue)" onclick="Android.testNotification();return false">Turn on</a></div>
+      <div class="row opt"><div><div class="t">Daily summary</div><div class="dim">Only sent on days something was blocked</div></div>
+        <label class="switch"><input type="checkbox" id="notifySummary"><span></span></label></div>
+      <div class="row opt"><div class="t">Send it at</div><select id="notifyHour"></select></div>
+      <div class="row opt"><div><div class="t">Weekly report</div><div class="dim">Sundays, with your top blocked area codes</div></div>
+        <label class="switch"><input type="checkbox" id="notifyWeekly"><span></span></label></div>
+      <div class="opt dim">Problem alerts are always on: you'll get a notification if Block 432 stops being your call screener or loses Contacts access.</div>
+      <div class="btns" style="margin-top:12px"><button class="btn" onclick="Android.testNotification()">Send a test notification</button></div>
+    </div>
+
+    <h2>Backup</h2>
+    <div class="card">
+      <div class="dim">Updates keep your history and settings automatically. The backup file also covers uninstalling or a new phone.</div>
+      <div style="margin-top:10px"><span class="t">Automatic backup:</span> <span id="backupInfo" class="dim"></span></div>
+      <div class="dim">Saved in <b>Downloads › Block432</b> whenever settings change and once a day.</div>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn" onclick="Android.backupNow()">Back up now</button>
+        <button class="btn" onclick="Android.exportBackup()">Save a copy…</button>
+        <button class="btn" onclick="if(confirm('Restore from a backup file? Your current settings will be replaced; call history will be merged.')) Android.restoreBackup()">Restore…</button>
+      </div>
+      <div class="dim" style="margin-top:8px">Tip: "Save a copy" can save to Google Drive, so it survives losing the phone.</div>
+    </div>
+
+    <h2>Troubleshooting</h2>
+    <div class="card">
+      <button class="btn full" onclick="openLog()">View debug log</button>
+      <div class="dim" style="margin-top:10px">If something goes wrong, open the log, tap Share, and send it to Claude.</div>
+    </div>
+    <div class="dim" style="text-align:center;margin-top:16px" id="version"></div>
   </section>
 </main>
 
@@ -190,11 +278,13 @@
   <button class="on" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button data-t="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
   <button data-t="calls"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Calls</button>
-  <button data-t="log"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8 13h8M8 17h6"/></svg>Log</button>
+  <button data-t="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Report</button>
+  <button data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 
 <div id="shade" onclick="closeSheet()"></div>
 <div id="sheet"></div>
+<div id="toast"></div>
 
 <script src="data.js"></script>
 <script>
@@ -204,35 +294,81 @@ const STATES = window.STATES, CODES = window.CODES;   // CODES: { "TX": ["210", 
 const CODE_STATE = {};
 for (const st in CODES) for (const c of CODES[st]) CODE_STATE[c] = st;
 const NAMES = {}; for (const st in STATES) NAMES[st] = STATES[st].n;
+const DAY = 86400000;
 
-let state = { codes: [] };
-let blocked = new Set();
-let openState = null;
-let callFilter = "all";
+let state = { codes: [], allow: [], block: [] };
+let blocked = new Set(), allowSet = new Set(), blockSet = new Set();
+let sheetKind = null, openState = null;
+let callFilter = "all", reportDays = 7;
+let callCache = null;
 
 function load() {
   try { state = JSON.parse(Android.getState()); } catch (e) { console.error("getState " + e); }
   blocked = new Set(state.codes || []);
+  allowSet = new Set(state.allow || []);
+  blockSet = new Set(state.block || []);
+  callCache = null;
 }
 function save() { Android.setCodes(JSON.stringify([...blocked].sort())); }
+function calls() {
+  if (!callCache) { try { callCache = JSON.parse(Android.getCalls(5000)); } catch (e) { console.error("getCalls " + e); callCache = []; } }
+  return callCache;
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 4000);
+}
+window.toast = toast;
+
+/* ---------- Helpers ---------- */
+function norm(n) { if (!n) return ""; let d = String(n).replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d; }
+function fmtNum(n) {
+  if (!n) return "Private / hidden";
+  const d = norm(n);
+  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : n;
+}
+function fmtTime(t) {
+  return new Date(t).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
 /* ---------- Tabs ---------- */
+function current() { return document.querySelector("nav button.on").dataset.t; }
 function go(t) {
+  if (!$("t-" + t)) t = "home";
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  $("t-" + t).parentElement.scrollTop = 0;
+  document.querySelector("main").scrollTop = 0;
+  render(t);
+}
+window.go = go;
+function render(t) {
   if (t === "home") renderHome();
   if (t === "map") renderMap();
   if (t === "calls") renderCalls();
-  if (t === "log") loadLog();
+  if (t === "report") renderReport();
+  if (t === "settings") renderSettings();
 }
+function refresh() { load(); render(current()); }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
-window.onAppResume = () => { load(); const t = document.querySelector("nav button.on").dataset.t; go(t); };
+window.onAppResume = () => { refresh(); if (sheetKind === "log") openLog(); };
 window.onBack = () => {
-  if (openState) { closeSheet(); return true; }
-  if (!document.querySelector('nav button[data-t="home"]').classList.contains("on")) { go("home"); return true; }
+  if (sheetKind) { closeSheet(); return true; }
+  if (current() !== "home") { go("home"); return true; }
   return false;
 };
+
+/* ---------- Sheet ---------- */
+function showSheet(kind, html) {
+  sheetKind = kind; $("sheet").innerHTML = html;
+  $("sheet").classList.add("on"); $("shade").classList.add("on");
+}
+function closeSheet() {
+  sheetKind = null; openState = null;
+  $("sheet").classList.remove("on"); $("shade").classList.remove("on");
+  render(current());
+}
 
 /* ---------- Home ---------- */
 function stateCounts() {
@@ -242,30 +378,39 @@ function stateCounts() {
 }
 function renderHome() {
   const ready = state.hasRole && state.hasContacts;
+  $("fresh").style.display = state.fresh ? "block" : "none";
   $("dot").classList.toggle("warn", !ready || !state.enabled);
-  $("statusText").textContent = !ready ? "Setup needed" : state.enabled ? "Active — screening calls" : "Paused — blocking is off";
+  $("statusText").textContent = !ready ? "Setup needed — calls are NOT being blocked" : state.enabled ? "Active — screening calls" : "Paused — blocking is off";
   $("setup").style.display = ready ? "none" : "block";
   $("setupList").innerHTML = (state.hasContacts ? "" : "• Allow Contacts access<br>") +
     (state.hasRole ? "" : "• Set Block 432 as your Caller ID &amp; spam app");
-  $("enabled").checked = !!state.enabled;
-  $("blockPrivate").checked = !!state.blockPrivate;
-  $("blockSpoofed").checked = !!state.blockSpoofed;
-  if (state.canCheckSpoof === false) { $("blockSpoofed").disabled = true; $("spoofNote").textContent = "Needs Android 11 or newer"; }
-  $("blockedCount").textContent = state.blockedCount || 0;
+  const now = Date.now(), midnight = new Date().setHours(0, 0, 0, 0);
+  const b = calls().filter(c => c.blocked);
+  $("sToday").textContent = b.filter(c => c.time >= midnight).length;
+  $("sWeek").textContent = b.filter(c => c.time >= now - 7 * DAY).length;
+  $("sAll").textContent = Math.max(state.blockedCount || 0, b.length);
   $("lastBlocked").textContent = state.lastBlocked ? "Last blocked: " + fmtNum(state.lastBlocked) : "";
   const { out, other } = stateCounts();
-  $("codeSummary").textContent = `Blocking ${blocked.size} area code${blocked.size === 1 ? "" : "s"}`;
+  $("codeSummary").textContent = `Blocking ${plural(blocked.size, "area code")}`;
   const pills = Object.keys(out).sort().map(s => {
     const full = out[s] === CODES[s].length;
     return `<span class="pill">${NAMES[s] || s}: ${full ? "all " : ""}${out[s]}</span>`;
   });
   if (other) pills.push(`<span class="pill">Other: ${other}</span>`);
+  if (allowSet.size) pills.push(`<span class="pill">Always allow: ${allowSet.size}</span>`);
+  if (blockSet.size) pills.push(`<span class="pill">Always block: ${blockSet.size}</span>`);
   $("statePills").innerHTML = pills.join("") || '<span class="dim">None selected. Tap Edit to choose.</span>';
-  $("version").textContent = "Version " + (state.version || "?");
 }
-$("enabled").onchange = (e) => { Android.setEnabled(e.target.checked); load(); renderHome(); };
-for (const k of ["blockPrivate", "blockSpoofed"]) {
-  $(k).onchange = (e) => { Android.setOption(k, e.target.checked); load(); renderHome(); };
+function runTest(hidden) {
+  const n = $("testNum").value.trim();
+  if (!hidden && norm(n).length < 7) { toast("Type a full phone number first."); return; }
+  let r = {};
+  try { r = JSON.parse(Android.testNumber(hidden ? "" : n, !!hidden, $("testSpoof").checked)); } catch (e) { r = { reason: "Test failed: " + e }; }
+  const box = $("testResult");
+  box.className = "result " + (r.block ? "b" : "a"); box.style.display = "block";
+  box.innerHTML = `<div class="t">${r.block ? "Would be BLOCKED" : "Would RING"}</div>
+    <div class="dim">${esc(hidden ? "Private caller" : fmtNum(n))}${r.state ? " · " + esc(NAMES[r.state] || r.state) : ""}${r.contactName ? " · Contact: " + esc(r.contactName) : ""}</div>
+    <div style="margin-top:4px">${esc(r.reason || "")}</div>`;
 }
 
 /* ---------- Map ---------- */
@@ -283,9 +428,7 @@ function buildMap() {
     const [x, y] = STATES[st].c; html += `<text x="${x}" y="${y}">${st}</text>`;
   }
   svg.innerHTML = html;
-  svg.addEventListener("click", (e) => {
-    const p = e.target.closest("path"); if (p) openSheet(p.id.slice(2));
-  });
+  svg.addEventListener("click", (e) => { const p = e.target.closest("path"); if (p) openStateSheet(p.id.slice(2)); });
   mapBuilt = true;
 }
 function renderMap() {
@@ -298,16 +441,16 @@ function renderMap() {
   const sts = Object.keys(CODES).sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b));
   $("stateList").innerHTML = sts.map(st => {
     const n = CODES[st].filter(c => blocked.has(c)).length, l = level(st);
-    return `<div class="srow" onclick="openSheet('${st}')"><span>${NAMES[st] || st}</span>
-      <span class="count ${l}">${n ? n + " of " + CODES[st].length + " blocked" : CODES[st].length + (CODES[st].length === 1 ? " code" : " codes")}</span></div>`;
+    return `<div class="srow" onclick="openStateSheet('${st}')"><span>${NAMES[st] || st}</span>
+      <span class="count ${l}">${n ? n + " of " + CODES[st].length + " blocked" : plural(CODES[st].length, "code")}</span></div>`;
   }).join("");
   renderSearch();
 }
-function openSheet(st) {
+function openStateSheet(st) {
   openState = st;
   const list = CODES[st] || [];
   const n = list.filter(c => blocked.has(c)).length;
-  $("sheet").innerHTML = `
+  showSheet("state", `
     <div class="row"><div><div style="font-size:20px;font-weight:700">${NAMES[st] || st}</div>
       <div class="dim">${n} of ${list.length} area codes blocked</div></div>
       <button class="btn" onclick="closeSheet()">Done</button></div>
@@ -316,21 +459,19 @@ function openSheet(st) {
       <button class="btn" onclick="setState('${st}', false)">Unblock all</button>
     </div>
     <div class="codes">${list.map(c => `<button class="code ${blocked.has(c) ? "on" : ""}" onclick="toggle('${c}')">${c}</button>`).join("")}</div>
-    <p class="dim" style="margin-top:14px">Red = blocked. Tap a code to switch it.</p>`;
-  $("sheet").classList.add("on"); $("shade").classList.add("on");
+    <p class="dim" style="margin-top:14px">Red = blocked. Tap a code to switch it.</p>`);
   renderMap();
 }
-function closeSheet() { openState = null; $("sheet").classList.remove("on"); $("shade").classList.remove("on"); renderMap(); }
 function toggle(c) {
   blocked.has(c) ? blocked.delete(c) : blocked.add(c); save();
-  if (openState) openSheet(openState); else renderMap();
+  if (sheetKind === "state") openStateSheet(openState); else render(current());
 }
 function setState(st, on) {
   for (const c of CODES[st]) on ? blocked.add(c) : blocked.delete(c);
-  save(); openSheet(st);
+  save(); openStateSheet(st);
 }
 function clearAll() {
-  if (!confirm("Unblock every area code? Nothing will be blocked until you pick some again.")) return;
+  if (!confirm("Unblock every area code? Nothing will be blocked by area code until you pick some again.")) return;
   blocked.clear(); save(); renderMap();
 }
 $("codeSearch").oninput = renderSearch;
@@ -345,56 +486,184 @@ function renderSearch() {
 }
 
 /* ---------- Calls ---------- */
-document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+document.querySelectorAll("#t-calls .filters button").forEach(b => b.onclick = () => {
   callFilter = b.dataset.f;
-  document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("#t-calls .filters button").forEach(x => x.classList.toggle("on", x === b));
   renderCalls();
 });
-function fmtNum(n) {
-  if (!n) return "Private / hidden";
-  let d = n.replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1);
-  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : n;
+function listTag(n) {
+  const d = norm(n);
+  return allowSet.has(d) ? " · ✓ Always allowed" : blockSet.has(d) ? " · ⛔ Always blocked" : "";
 }
-function fmtTime(t) {
-  return new Date(t).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
-}
-function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function getCalls() { try { return JSON.parse(Android.getCalls(5000)); } catch (e) { console.error("getCalls " + e); return []; } }
 function renderCalls() {
-  const calls = getCalls().filter(c => callFilter === "all" || (callFilter === "blocked") === c.blocked);
-  $("calls").innerHTML = calls.length ? calls.slice(0, 500).map(c => {
+  const list = calls().map((c, i) => ({ ...c, i })).filter(c => callFilter === "all" || (callFilter === "blocked") === c.blocked);
+  $("calls").innerHTML = list.length ? list.slice(0, 500).map(c => {
     const who = [c.contactName && "Contact: " + c.contactName, c.callerName && "Caller ID: " + c.callerName].filter(Boolean).join(" · ");
     const where = c.state ? (NAMES[c.state] || c.state) : "";
-    return `<div class="call">
+    return `<div class="call" onclick="openCall(${c.i})">
       <div class="row"><span class="num">${esc(fmtNum(c.number))}</span>
         <span class="tag ${c.blocked ? "b" : "a"}">${c.blocked ? "BLOCKED" : "ALLOWED"}</span></div>
-      <div class="meta">${esc(fmtTime(c.time))}${where ? " · " + esc(where) : ""}</div>
+      <div class="meta">${esc(fmtTime(c.time))}${where ? " · " + esc(where) : ""}${esc(listTag(c.number))}</div>
       ${who ? `<div class="meta">${esc(who)}</div>` : ""}
       <div class="meta">${esc(c.reason || "")}${c.verification ? " · Number check: " + esc(c.verification) : ""}</div>
     </div>`;
   }).join("") : '<div class="empty">No calls yet. New incoming calls will show up here.</div>';
 }
+function openCall(i) {
+  const c = calls()[i]; if (!c) return;
+  const n = c.number, d = norm(n);
+  const history = n ? calls().filter(x => norm(x.number) === d) : [];
+  const hasNum = !!n && d.length >= 7;
+  showSheet("call", `
+    <div class="row"><div><div style="font-size:20px;font-weight:700">${esc(fmtNum(n))}</div>
+      <div class="dim">${c.state ? esc(NAMES[c.state] || c.state) + " · " : ""}${hasNum ? plural(history.length, "call") + " from this number" : ""}</div></div>
+      <button class="btn" onclick="closeSheet()">Done</button></div>
+    ${c.contactName || c.callerName ? `<div class="meta" style="margin-top:8px">${esc([c.contactName && "Contact: " + c.contactName, c.callerName && "Caller ID: " + c.callerName].filter(Boolean).join(" · "))}</div>` : ""}
+    <div class="meta">${esc(fmtTime(c.time))} · ${esc(c.reason || "")}</div>
+    ${hasNum ? `
+    <div style="margin-top:14px">
+      ${allowSet.has(d)
+        ? `<button class="btn full" onclick="listSet('allow','${esc(d)}',false,${i})">✓ Always allowed — tap to remove</button>`
+        : `<button class="btn full good" onclick="listSet('allow','${esc(d)}',true,${i})">Always allow this number</button>`}
+      ${blockSet.has(d)
+        ? `<button class="btn full" onclick="listSet('block','${esc(d)}',false,${i})">⛔ Always blocked — tap to remove</button>`
+        : `<button class="btn full danger" onclick="listSet('block','${esc(d)}',true,${i})">Always block this number</button>`}
+      <button class="btn full" onclick="Android.dial('${esc(d)}')">Call back</button>
+      <button class="btn full" onclick="testFromCall('${esc(d)}')">Test this number</button>
+    </div>
+    <div class="dim" style="margin-top:10px">Saved contacts always ring, even if on the block list.</div>` :
+    `<p class="dim">Private callers have no number, so they can't be added to a list. Use "Block private / hidden numbers" in Settings.</p>`}`);
+}
+function listSet(which, d, add, i) {
+  Android.setListed(which, d, add); load();
+  toast(add ? (which === "allow" ? "Will always ring." : "Will always be blocked.") : "Removed from list.");
+  if (i != null) openCall(i); else openList(which);
+}
+function testFromCall(d) { closeSheet(); go("home"); $("testNum").value = d; runTest(); }
 function csvCell(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function shareCalls() {
   const rows = [["Date/time", "Number", "Area code", "State", "Result", "Reason", "Caller ID name", "Contact name", "Number check", "Number shown"]];
-  for (const c of getCalls()) rows.push([fmtTime(c.time), c.number, c.area, c.state, c.blocked ? "Blocked" : "Allowed",
+  for (const c of calls()) rows.push([fmtTime(c.time), c.number, c.area, c.state, c.blocked ? "Blocked" : "Allowed",
     c.reason, c.callerName, c.contactName, c.verification, c.presentation]);
   Android.share("Block 432 call history", rows.map(r => r.map(csvCell).join(",")).join("\n"));
 }
-function clearCalls() { if (confirm("Delete all call history from this app? Your phone's own call log is not affected.")) { Android.clearCalls(); renderCalls(); } }
+function clearCalls() { if (confirm("Delete all call history from this app? Your phone's own call log is not affected.")) { Android.clearCalls(); refresh(); } }
 
-/* ---------- Log ---------- */
-function loadLog() {
+/* ---------- Report ---------- */
+document.querySelectorAll("#rangeBtns button").forEach(b => b.onclick = () => {
+  reportDays = +b.dataset.d;
+  document.querySelectorAll("#rangeBtns button").forEach(x => x.classList.toggle("on", x === b));
+  renderReport();
+});
+function tally(list, keyFn) {
+  const m = new Map();
+  for (const c of list) {
+    const k = keyFn(c); if (!k) continue;
+    const e = m.get(k) || { k, total: 0, blocked: 0, last: c };
+    e.total++; if (c.blocked) e.blocked++; m.set(k, e);
+  }
+  return [...m.values()].sort((a, b) => b.total - a.total || b.blocked - a.blocked);
+}
+function renderReport() {
+  const since = reportDays ? Date.now() - reportDays * DAY : 0;
+  const list = calls().filter(c => c.time >= since);
+  const nb = list.filter(c => c.blocked).length;
+  $("rTotal").textContent = list.length; $("rBlocked").textContent = nb; $("rAllowed").textContent = list.length - nb;
+  const empty = '<div class="dim">No calls in this period.</div>';
+
+  const areas = tally(list, c => c.area).slice(0, 10), maxA = areas[0] ? areas[0].total : 1;
+  $("rAreas").innerHTML = areas.length ? areas.map(a => {
+    const st = CODE_STATE[a.k], on = blocked.has(a.k);
+    return `<div class="srow"><div style="flex:1"><b>${a.k}</b> <span class="dim">${st ? esc(NAMES[st]) : ""}</span>
+        <div class="count">${plural(a.total, "call")} · ${a.blocked} blocked</div>
+        <div class="bar"><i style="width:${Math.round(a.total / maxA * 100)}%;background:${a.blocked ? "var(--red)" : "var(--dim)"}"></i></div></div>
+      <button class="btn small ${on ? "" : "danger"}" onclick="toggle('${a.k}')">${on ? "Unblock" : "Block"}</button></div>`;
+  }).join("") : empty;
+
+  const nums = tally(list, c => norm(c.number)).slice(0, 10);
+  $("rNums").innerHTML = nums.length ? nums.map(n => {
+    const name = n.last.contactName || n.last.callerName || "";
+    const tag = allowSet.has(n.k) ? "Always allowed" : blockSet.has(n.k) ? "Always blocked" : "";
+    return `<div class="srow"><div style="flex:1"><b>${esc(fmtNum(n.k))}</b>
+        <div class="count">${plural(n.total, "call")} · ${n.blocked} blocked${name ? " · " + esc(name) : ""}${tag ? " · " + tag : ""}</div></div>
+      ${blockSet.has(n.k) ? "" : `<button class="btn small danger" onclick="Android.setListed('block','${n.k}',true);load();renderReport();toast('Will always be blocked.')">Block</button>`}</div>`;
+  }).join("") : empty;
+
+  const sts = tally(list, c => c.state).slice(0, 10);
+  const notContact = list.filter(c => !c.blocked && !c.contactName).length;
+  $("rStates").innerHTML = sts.length ? sts.map(s => `<div class="srow"><span>${esc(NAMES[s.k] || s.k)}</span>
+      <span class="count">${plural(s.total, "call")} · ${s.blocked} blocked</span></div>`).join("")
+    + `<div class="srow"><span class="dim">Allowed, not a contact</span><span class="count">${notContact}</span></div>` : empty;
+}
+
+/* ---------- Settings ---------- */
+(function () {
+  const sel = $("notifyHour");
+  for (let h = 0; h < 24; h++) {
+    const o = document.createElement("option"); o.value = h;
+    o.textContent = new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    sel.appendChild(o);
+  }
+  sel.onchange = () => { Android.setNotifyHour(+sel.value); load(); };
+})();
+$("enabled").onchange = (e) => { Android.setEnabled(e.target.checked); load(); renderSettings(); };
+for (const k of ["blockPrivate", "blockSpoofed", "repeatBypass", "notifySummary", "notifyWeekly"]) {
+  $(k).onchange = (e) => { Android.setOption(k, e.target.checked); load(); renderSettings(); };
+}
+function renderSettings() {
+  for (const k of ["enabled", "blockPrivate", "blockSpoofed", "repeatBypass", "notifySummary", "notifyWeekly"]) $(k).checked = !!state[k];
+  if (state.canCheckSpoof === false) { $("blockSpoofed").disabled = true; $("spoofNote").textContent = "Needs Android 11 or newer"; }
+  $("notifyHour").value = state.notifyHour == null ? 20 : state.notifyHour;
+  $("notifyWarn").style.display = state.canNotify === false ? "block" : "none";
+  $("allowCount").textContent = allowSet.size; $("blockCount").textContent = blockSet.size;
+  $("backupInfo").textContent = state.lastBackup ? "last saved " + fmtTime(state.lastBackup) : "not made yet";
+  $("version").textContent = "Version " + (state.version || "?");
+}
+function openList(which) {
+  const set = which === "allow" ? allowSet : blockSet;
+  const nums = [...set].sort();
+  const title = which === "allow" ? "Always allow" : "Always block";
+  const help = which === "allow"
+    ? "These numbers always ring, even from a blocked area code, without saving them as contacts."
+    : "These numbers are always blocked, whatever their area code. Saved contacts still ring.";
+  const nameOf = {}; for (const c of calls()) { const d = norm(c.number); if (!nameOf[d]) nameOf[d] = c.contactName || c.callerName; }
+  showSheet("list", `
+    <div class="row"><div style="font-size:20px;font-weight:700">${title}</div><button class="btn" onclick="closeSheet()">Done</button></div>
+    <div class="dim" style="margin-top:6px">${help}</div>
+    <div class="row" style="margin-top:12px">
+      <input type="tel" id="listAdd" placeholder="Add a number">
+      <button class="btn primary" onclick="addToList('${which}')">Add</button></div>
+    <div style="margin-top:10px">${nums.length ? nums.map(n => `<div class="srow"><div><b>${esc(fmtNum(n))}</b>
+        ${nameOf[n] ? `<div class="count">${esc(nameOf[n])}</div>` : ""}</div>
+        <button class="btn small" onclick="listSet('${which}','${n}',false)">Remove</button></div>`).join("")
+      : '<div class="dim" style="padding:12px 0">No numbers yet. You can also add them from the Calls tab.</div>'}</div>`);
+}
+function addToList(which) {
+  const d = norm($("listAdd").value);
+  if (d.length < 7) { toast("Type a full phone number."); return; }
+  listSet(which, d, true);
+}
+function openLog() {
   const t = Android.getLog() || "(empty)";
-  const pre = $("log"); pre.textContent = t.length > 60000 ? "…(older lines hidden here; Share log includes everything)\n" + t.slice(-60000) : t;
+  showSheet("log", `
+    <div class="row"><div style="font-size:20px;font-weight:700">Debug log</div><button class="btn" onclick="closeSheet()">Done</button></div>
+    <div class="btns" style="margin:12px 0">
+      <button class="btn primary" onclick="shareLog()">Share</button>
+      <button class="btn" onclick="openLog()">Refresh</button>
+      <button class="btn danger" onclick="clearLog()">Clear</button></div>
+    <pre id="log"></pre>`);
+  const pre = $("log");
+  pre.textContent = t.length > 60000 ? "…(older lines hidden here; Share includes everything)\n" + t.slice(-60000) : t;
   pre.scrollTop = pre.scrollHeight;
 }
 function shareLog() {
   load();
-  const head = `Block 432 debug log\nVersion: ${state.version}\nScreening role: ${state.hasRole}  Contacts: ${state.hasContacts}  Blocking on: ${state.enabled}  Block private: ${state.blockPrivate}  Block spoofed: ${state.blockSpoofed}\nBlocked codes (${blocked.size}): ${[...blocked].sort().join(" ")}\n\n`;
+  const head = `Block 432 debug log\nVersion: ${state.version}\nScreening role: ${state.hasRole}  Contacts: ${state.hasContacts}  Notifications: ${state.canNotify}\n` +
+    `Blocking on: ${state.enabled}  Private: ${state.blockPrivate}  Spoofed: ${state.blockSpoofed}  Repeat pass-through: ${state.repeatBypass}\n` +
+    `Blocked codes (${blocked.size}): ${[...blocked].sort().join(" ")}\nAllow list: ${allowSet.size}  Block list: ${blockSet.size}\n\n`;
   Android.share("Block 432 debug log", head + Android.getLog());
 }
-function clearLog() { if (confirm("Clear the debug log?")) { Android.clearLog(); loadLog(); } }
+function clearLog() { if (confirm("Clear the debug log?")) { Android.clearLog(); openLog(); } }
 
 window.onerror = (m, src, line) => { try { Android.log("JS error: " + m + " line " + line); } catch (e) {} };
 load(); renderHome();
