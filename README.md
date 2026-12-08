@@ -1,20 +1,13 @@
 # Block 432
 
-A tiny Android app that rejects incoming calls from the 432 area code unless the number is saved in your contacts. Works on Android 10+ (Galaxy S26 Ultra included).
+Android call blocker. Rejects incoming calls from the area codes you choose, unless the number is saved in your contacts.
 
-## Build the APK (no computer setup needed)
-1. Create a new GitHub repository and upload everything in this folder.
-2. Open the repo's **Actions** tab — the "Build APK" job runs automatically (~3 min).
-3. Open the finished run and download **Block432-apk** → unzip → `app-debug.apk`.
+- **Map tab:** tap a state to block all or some of its area codes, or type a code to block it.
+- **Calls tab:** every screened call with date/time, number, state, caller ID name, contact name, number-verification result, and why it was blocked or allowed. Can be shared as a CSV.
+- **Log tab:** debug log (rotates at ~256 KB). "Share log" sends it with app settings for troubleshooting.
 
-Or open the folder in Android Studio and press Run.
+Defaults on first run of v2: all Texas area codes blocked.
 
-## Install and set up
-1. Open `app-debug.apk` on the phone and allow "Install unknown apps" when asked.
-2. Open **Block 432** → allow Contacts → choose Block 432 as the **Caller ID & spam app** (call screening app).
-3. Done. The toggle turns blocking on/off; the screen shows how many calls were blocked.
+Download: https://github.com/xaar9876/Block432/releases/download/latest/Block432.apk
 
-## Notes
-- Blocked calls are rejected silently but still appear in your call log.
-- Only one call screening app can be active; choosing this one replaces the default spam filter in that slot.
-- If Contacts access is ever revoked, the app lets every call through rather than risk blocking a saved contact.
+Builds run on GitHub Actions on every push. `app/block432.jks` is the fixed signing key so updates install over the previous version.

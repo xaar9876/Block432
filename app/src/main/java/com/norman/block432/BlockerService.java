@@ -5,66 +5,139 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.ContactsContract;
 import android.telecom.Call;
 import android.telecom.CallScreeningService;
+import android.telecom.Connection;
+import android.telecom.TelecomManager;
 
-/** Rejects incoming calls from area code 432 unless the number is a saved contact. */
+import java.util.Set;
+
+/** Rejects incoming calls from blocked area codes unless the number is a saved contact. Logs every call. */
 public class BlockerService extends CallScreeningService {
-
-    static final String PREFS = "block432";
-    static final String KEY_ENABLED = "enabled";
-    static final String KEY_COUNT = "blocked_count";
-    static final String KEY_LAST = "last_blocked";
 
     @Override
     public void onScreenCall(Call.Details details) {
-        String number = details.getHandle() != null
-                ? details.getHandle().getSchemeSpecificPart() : null;
+        CallStore.Entry entry = new CallStore.Entry();
+        boolean block = false;
+        try {
+            if (details.getCallDirection() != Call.Details.DIRECTION_INCOMING) {
+                DebugLog.i(this, "SCREEN", "Skipped non-incoming call");
+                respondToCall(details, new CallResponse.Builder().build());
+                return;
+            }
 
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        boolean enabled = prefs.getBoolean(KEY_ENABLED, true);
+            String number = details.getHandle() != null ? details.getHandle().getSchemeSpecificPart() : null;
+            entry.number = number;
+            entry.callerName = details.getCallerDisplayName();
+            entry.presentation = presentation(details.getHandlePresentation());
+            entry.verification = verification(details);
+            entry.area = Rules.areaCode(number);
+            entry.state = entry.area != null ? Rules.codeToState(this).get(entry.area) : null;
 
-        boolean block = enabled
-                && details.getCallDirection() == Call.Details.DIRECTION_INCOMING
-                && is432(number)
-                && !isSavedContact(number);
+            Set<String> codes = Rules.blockedCodes(this);
+            if (!Rules.enabled(this)) {
+                entry.reason = "Blocking switched off";
+            } else if (number == null || number.isEmpty()) {
+                entry.reason = "Hidden or private number (allowed)";
+            } else if (entry.area == null) {
+                entry.reason = "Not a US/Canada number (allowed)";
+            } else if (!codes.contains(entry.area)) {
+                entry.reason = "Area code " + entry.area + " not blocked";
+            } else {
+                Lookup contact = lookupContact(number);
+                entry.contactName = contact.name;
+                if (contact.error != null) {
+                    entry.reason = "Allowed: " + contact.error;
+                } else if (contact.found) {
+                    entry.reason = "Saved contact";
+                } else {
+                    block = true;
+                    entry.reason = "Blocked area code " + entry.area + (entry.state != null ? " (" + entry.state + ")" : "");
+                }
+            }
+            if (entry.contactName == null && number != null && !block) {
+                entry.contactName = lookupContact(number).name;
+            }
+
+            DebugLog.i(this, "SCREEN", (block ? "BLOCK " : "ALLOW ") + number
+                    + " | " + entry.reason
+                    + " | cnam=" + entry.callerName
+                    + " | contact=" + entry.contactName
+                    + " | verify=" + entry.verification
+                    + " | presentation=" + entry.presentation);
+        } catch (Exception e) {
+            block = false;
+            entry.reason = "Error, allowed (see Log)";
+            DebugLog.e(this, "SCREEN", "Error screening call; letting it through", e);
+        }
 
         CallResponse.Builder response = new CallResponse.Builder();
         if (block) {
             response.setDisallowCall(true)
                     .setRejectCall(true)
                     .setSkipNotification(true)
-                    .setSkipCallLog(false); // still shows in call log so you can check later
-            prefs.edit()
-                    .putInt(KEY_COUNT, prefs.getInt(KEY_COUNT, 0) + 1)
-                    .putString(KEY_LAST, number)
-                    .apply();
+                    .setSkipCallLog(false);
         }
         respondToCall(details, response.build());
-    }
 
-    /** True for numbers like 432-555-1234, +1 432 555 1234, 14325551234. */
-    static boolean is432(String number) {
-        if (number == null) return false;
-        String digits = number.replaceAll("[^0-9]", "");
-        if (digits.length() == 11 && digits.startsWith("1")) digits = digits.substring(1);
-        return digits.length() == 10 && digits.startsWith("432");
-    }
-
-    private boolean isSavedContact(String number) {
-        // If we can't read contacts, fail safe and let the call through.
-        if (checkSelfPermission(Manifest.permission.READ_CONTACTS)
-                != PackageManager.PERMISSION_GRANTED) {
-            return true;
-        }
-        Uri uri = Uri.withAppendedPath(
-                ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
-        try (Cursor c = getContentResolver().query(
-                uri, new String[]{ContactsContract.PhoneLookup._ID}, null, null, null)) {
-            return c != null && c.getCount() > 0;
+        try {
+            entry.blocked = block;
+            CallStore.get(this).add(entry);
+            if (block) {
+                SharedPreferences p = Rules.prefs(this);
+                p.edit().putInt(Rules.KEY_COUNT, p.getInt(Rules.KEY_COUNT, 0) + 1)
+                        .putString(Rules.KEY_LAST, entry.number).apply();
+            }
         } catch (Exception e) {
-            return true; // on any error, don't block
+            DebugLog.e(this, "STORE", "Could not save call history", e);
+        }
+    }
+
+    private static final class Lookup {
+        boolean found;
+        String name;
+        String error;
+    }
+
+    private Lookup lookupContact(String number) {
+        Lookup r = new Lookup();
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            r.error = "no Contacts permission";
+            DebugLog.w(this, "CONTACTS", "READ_CONTACTS not granted; cannot check contacts, allowing call");
+            return r;
+        }
+        Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
+        try (Cursor c = getContentResolver().query(uri,
+                new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                r.found = true;
+                r.name = c.getString(0);
+            }
+        } catch (Exception e) {
+            r.error = "contacts lookup failed";
+            DebugLog.e(this, "CONTACTS", "Lookup failed for " + number, e);
+        }
+        return r;
+    }
+
+    private static String verification(Call.Details d) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null;
+        switch (d.getCallerNumberVerificationStatus()) {
+            case Connection.VERIFICATION_STATUS_PASSED: return "Verified";
+            case Connection.VERIFICATION_STATUS_FAILED: return "Failed (likely spoofed)";
+            default: return "Not verified";
+        }
+    }
+
+    private static String presentation(int p) {
+        switch (p) {
+            case TelecomManager.PRESENTATION_ALLOWED: return "shown";
+            case TelecomManager.PRESENTATION_RESTRICTED: return "private";
+            case TelecomManager.PRESENTATION_UNKNOWN: return "unknown";
+            case TelecomManager.PRESENTATION_PAYPHONE: return "payphone";
+            default: return String.valueOf(p);
         }
     }
 }

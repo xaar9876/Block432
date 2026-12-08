@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Block 432</title>
+<style>
+  :root {
+    --bg: #141417; --card: #1e1f24; --card2: #26282e; --line: #33363d;
+    --text: #f1f1f3; --dim: #a3a6ae; --red: #e5484d; --red-bg: #3b1618;
+    --amber: #d39b2a; --green: #3fb950; --blue: #4c8dff; --map: #2c2f37;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { padding: 18px 20px 6px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -0.3px; }
+  header p { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
+  main { flex: 1; overflow-y: auto; padding: 8px 16px 24px; }
+  .tab { display: none; } .tab.on { display: block; }
+  nav { display: flex; border-top: 1px solid var(--line); background: #18191d; }
+  nav button { flex: 1; background: none; border: 0; color: var(--dim); padding: 10px 0 12px;
+    font: inherit; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+  nav button.on { color: var(--text); }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin: 10px 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .big { font-size: 34px; font-weight: 700; }
+  .dim { color: var(--dim); font-size: 14px; }
+  .status { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green); flex: none; }
+  .dot.warn { background: var(--amber); }
+  .btn { background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; font: inherit; font-size: 15px; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.danger { color: var(--red); }
+  .btn:active { opacity: .7; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #444; border-radius: 30px; transition: .2s; }
+  .switch span:before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + span { background: var(--blue); }
+  .switch input:checked + span:before { transform: translateX(22px); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pill { background: var(--card2); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+  /* Map */
+  #map { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  #map path { stroke: var(--bg); stroke-width: 1.2; fill: var(--map); cursor: pointer; }
+  #map path.part { fill: var(--amber); }
+  #map path.full { fill: var(--red); }
+  #map path.sel { stroke: #fff; stroke-width: 2.5; }
+  #map text { font-size: 13px; fill: #fff; text-anchor: middle; dominant-baseline: middle;
+    pointer-events: none; font-weight: 600; opacity: .85; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--dim); margin-top: 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  input[type=search], input[type=tel] { width: 100%; background: var(--card2); border: 1px solid var(--line);
+    color: var(--text); border-radius: 12px; padding: 12px; font: inherit; }
+  .slist { margin-top: 8px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px;
+    border-bottom: 1px solid var(--line); }
+  .srow:last-child { border-bottom: 0; }
+  .count { font-size: 13px; color: var(--dim); }
+  .count.full { color: var(--red); } .count.part { color: var(--amber); }
+  /* Sheet */
+  #shade { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 5; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); z-index: 6;
+    border-radius: 20px 20px 0 0; padding: 18px 16px 24px; max-height: 80%; overflow-y: auto;
+    transform: translateY(105%); transition: transform .2s; }
+  #sheet.on { transform: none; } #shade.on { display: block; }
+  .codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-top: 14px; }
+  .code { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 10px;
+    padding: 10px 0; font: inherit; font-weight: 600; }
+  .code.on { background: var(--red-bg); border-color: var(--red); color: #ffb3b5; }
+  /* Calls */
+  .filters { display: flex; gap: 6px; margin: 4px 0 8px; }
+  .filters button { flex: 1; }
+  .filters .btn.on { background: var(--text); color: var(--bg); }
+  .call { padding: 12px 2px; border-bottom: 1px solid var(--line); }
+  .call .num { font-weight: 600; font-size: 17px; }
+  .tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; }
+  .tag.b { background: var(--red-bg); color: #ff9a9d; } .tag.a { background: #14301c; color: #7ee093; }
+  .meta { color: var(--dim); font-size: 13px; margin-top: 3px; }
+  .empty { color: var(--dim); text-align: center; padding: 30px 10px; }
+  pre { white-space: pre-wrap; word-break: break-word; font: 11.5px/1.45 ui-monospace, Menlo, monospace;
+    background: #0d0d10; border-radius: 12px; padding: 12px; color: #cfd2d8; max-height: 62vh; overflow: auto; }
+  h2 { font-size: 18px; margin: 18px 4px 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Block 432</h1>
+  <p>Rejects calls from the area codes you pick, unless the number is saved in your contacts.</p>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="tab on" id="t-home">
+    <div class="card">
+      <div class="row">
+        <div class="status"><span class="dot" id="dot"></span><span id="statusText">Checking…</span></div>
+      </div>
+      <div id="setup" style="display:none;margin-top:12px">
+        <div class="dim" id="setupList"></div>
+        <button class="btn primary" style="margin-top:10px" onclick="Android.requestSetup()">Finish setup</button>
+      </div>
+    </div>
+    <div class="card row">
+      <div><div style="font-weight:600">Blocking on</div><div class="dim">Turn off to let every call ring</div></div>
+      <label class="switch"><input type="checkbox" id="enabled"><span></span></label>
+    </div>
+    <div class="card">
+      <div class="dim">Calls blocked</div>
+      <div class="big" id="blockedCount">0</div>
+      <div class="dim" id="lastBlocked"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div style="font-weight:600" id="codeSummary">Blocking 0 area codes</div>
+        <button class="btn" onclick="go('map')">Edit</button></div>
+      <div class="pills" id="statePills"></div>
+    </div>
+    <div class="dim" style="text-align:center;margin-top:16px" id="version"></div>
+  </section>
+
+  <!-- MAP -->
+  <section class="tab" id="t-map">
+    <div class="card" style="padding:10px">
+      <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of US states"></svg>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i>All codes blocked</span>
+        <span><i style="background:var(--amber)"></i>Some blocked</span>
+        <span><i style="background:var(--map)"></i>None</span>
+      </div>
+    </div>
+    <div class="dim" style="margin:0 4px">Tap a state to pick its area codes.</div>
+    <div class="card">
+      <input type="tel" id="codeSearch" maxlength="3" placeholder="Type an area code, e.g. 713">
+      <div id="searchResult" style="margin-top:10px;display:none"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div style="font-weight:600">All states</div>
+        <button class="btn danger" onclick="clearAll()">Unblock all</button></div>
+      <div class="slist" id="stateList"></div>
+    </div>
+  </section>
+
+  <!-- CALLS -->
+  <section class="tab" id="t-calls">
+    <div class="filters">
+      <button class="btn on" data-f="all">All</button>
+      <button class="btn" data-f="blocked">Blocked</button>
+      <button class="btn" data-f="allowed">Allowed</button>
+    </div>
+    <div id="calls"></div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn" onclick="shareCalls()">Share as spreadsheet (CSV)</button>
+      <button class="btn danger" onclick="clearCalls()">Clear history</button>
+    </div>
+    <p class="dim">Shows calls Android sent to this app for screening. Android may skip calls from saved contacts, so those might not appear here.</p>
+  </section>
+
+  <!-- LOG -->
+  <section class="tab" id="t-log">
+    <div class="btns" style="margin-bottom:10px">
+      <button class="btn" onclick="loadLog()">Refresh</button>
+      <button class="btn primary" onclick="shareLog()">Share log</button>
+      <button class="btn danger" onclick="clearLog()">Clear</button>
+    </div>
+    <pre id="log">Loading…</pre>
+    <p class="dim">If something goes wrong, tap Share log and send it to Claude.</p>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-t="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
+  <button data-t="calls"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Calls</button>
+  <button data-t="log"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8 13h8M8 17h6"/></svg>Log</button>
+</nav>
+
+<div id="shade" onclick="closeSheet()"></div>
+<div id="sheet"></div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const STATES = window.STATES, CODES = window.CODES;   // CODES: { "TX": ["210", ...], ... }
+const CODE_STATE = {};
+for (const st in CODES) for (const c of CODES[st]) CODE_STATE[c] = st;
+const NAMES = {}; for (const st in STATES) NAMES[st] = STATES[st].n;
+
+let state = { codes: [] };
+let blocked = new Set();
+let openState = null;
+let callFilter = "all";
+
+function load() {
+  try { state = JSON.parse(Android.getState()); } catch (e) { console.error("getState " + e); }
+  blocked = new Set(state.codes || []);
+}
+function save() { Android.setCodes(JSON.stringify([...blocked].sort())); }
+
+/* ---------- Tabs ---------- */
+function go(t) {
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $("t-" + t).parentElement.scrollTop = 0;
+  if (t === "home") renderHome();
+  if (t === "map") renderMap();
+  if (t === "calls") renderCalls();
+  if (t === "log") loadLog();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
+window.onAppResume = () => { load(); const t = document.querySelector("nav button.on").dataset.t; go(t); };
+window.onBack = () => {
+  if (openState) { closeSheet(); return true; }
+  if (!document.querySelector('nav button[data-t="home"]').classList.contains("on")) { go("home"); return true; }
+  return false;
+};
+
+/* ---------- Home ---------- */
+function stateCounts() {
+  const out = {}; let other = 0;
+  for (const c of blocked) { const s = CODE_STATE[c]; if (s) out[s] = (out[s] || 0) + 1; else other++; }
+  return { out, other };
+}
+function renderHome() {
+  const ready = state.hasRole && state.hasContacts;
+  $("dot").classList.toggle("warn", !ready || !state.enabled);
+  $("statusText").textContent = !ready ? "Setup needed" : state.enabled ? "Active — screening calls" : "Paused — blocking is off";
+  $("setup").style.display = ready ? "none" : "block";
+  $("setupList").innerHTML = (state.hasContacts ? "" : "• Allow Contacts access<br>") +
+    (state.hasRole ? "" : "• Set Block 432 as your Caller ID &amp; spam app");
+  $("enabled").checked = !!state.enabled;
+  $("blockedCount").textContent = state.blockedCount || 0;
+  $("lastBlocked").textContent = state.lastBlocked ? "Last blocked: " + fmtNum(state.lastBlocked) : "";
+  const { out, other } = stateCounts();
+  $("codeSummary").textContent = `Blocking ${blocked.size} area code${blocked.size === 1 ? "" : "s"}`;
+  const pills = Object.keys(out).sort().map(s => {
+    const full = out[s] === CODES[s].length;
+    return `<span class="pill">${NAMES[s] || s}: ${full ? "all " : ""}${out[s]}</span>`;
+  });
+  if (other) pills.push(`<span class="pill">Other: ${other}</span>`);
+  $("statePills").innerHTML = pills.join("") || '<span class="dim">None selected. Tap Edit to choose.</span>';
+  $("version").textContent = "Version " + (state.version || "?");
+}
+$("enabled").onchange = (e) => { Android.setEnabled(e.target.checked); load(); renderHome(); };
+
+/* ---------- Map ---------- */
+function level(st) {
+  const list = CODES[st] || []; let n = 0;
+  for (const c of list) if (blocked.has(c)) n++;
+  return n === 0 ? "" : n === list.length ? "full" : "part";
+}
+let mapBuilt = false;
+function buildMap() {
+  const svg = $("map"); let html = "";
+  const tiny = new Set(["RI", "DE", "DC", "CT", "NJ", "MD", "MA", "NH", "VT"]);
+  for (const st in STATES) html += `<path id="p-${st}" d="${STATES[st].d}"><title>${STATES[st].n}</title></path>`;
+  for (const st in STATES) if (!tiny.has(st)) {
+    const [x, y] = STATES[st].c; html += `<text x="${x}" y="${y}">${st}</text>`;
+  }
+  svg.innerHTML = html;
+  svg.addEventListener("click", (e) => {
+    const p = e.target.closest("path"); if (p) openSheet(p.id.slice(2));
+  });
+  mapBuilt = true;
+}
+function renderMap() {
+  if (!mapBuilt) buildMap();
+  for (const st in STATES) {
+    const p = $("p-" + st); p.classList.remove("full", "part", "sel");
+    const l = level(st); if (l) p.classList.add(l);
+    if (st === openState) p.classList.add("sel");
+  }
+  const sts = Object.keys(CODES).sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b));
+  $("stateList").innerHTML = sts.map(st => {
+    const n = CODES[st].filter(c => blocked.has(c)).length, l = level(st);
+    return `<div class="srow" onclick="openSheet('${st}')"><span>${NAMES[st] || st}</span>
+      <span class="count ${l}">${n ? n + " of " + CODES[st].length + " blocked" : CODES[st].length + (CODES[st].length === 1 ? " code" : " codes")}</span></div>`;
+  }).join("");
+  renderSearch();
+}
+function openSheet(st) {
+  openState = st;
+  const list = CODES[st] || [];
+  const n = list.filter(c => blocked.has(c)).length;
+  $("sheet").innerHTML = `
+    <div class="row"><div><div style="font-size:20px;font-weight:700">${NAMES[st] || st}</div>
+      <div class="dim">${n} of ${list.length} area codes blocked</div></div>
+      <button class="btn" onclick="closeSheet()">Done</button></div>
+    <div class="btns" style="margin-top:12px">
+      <button class="btn danger" onclick="setState('${st}', true)">Block all</button>
+      <button class="btn" onclick="setState('${st}', false)">Unblock all</button>
+    </div>
+    <div class="codes">${list.map(c => `<button class="code ${blocked.has(c) ? "on" : ""}" onclick="toggle('${c}')">${c}</button>`).join("")}</div>
+    <p class="dim" style="margin-top:14px">Red = blocked. Tap a code to switch it.</p>`;
+  $("sheet").classList.add("on"); $("shade").classList.add("on");
+  renderMap();
+}
+function closeSheet() { openState = null; $("sheet").classList.remove("on"); $("shade").classList.remove("on"); renderMap(); }
+function toggle(c) {
+  blocked.has(c) ? blocked.delete(c) : blocked.add(c); save();
+  if (openState) openSheet(openState); else renderMap();
+}
+function setState(st, on) {
+  for (const c of CODES[st]) on ? blocked.add(c) : blocked.delete(c);
+  save(); openSheet(st);
+}
+function clearAll() {
+  if (!confirm("Unblock every area code? Nothing will be blocked until you pick some again.")) return;
+  blocked.clear(); save(); renderMap();
+}
+$("codeSearch").oninput = renderSearch;
+function renderSearch() {
+  const v = $("codeSearch").value.replace(/\D/g, ""), box = $("searchResult");
+  if (v.length !== 3) { box.style.display = "none"; return; }
+  const st = CODE_STATE[v], on = blocked.has(v);
+  box.style.display = "block";
+  box.innerHTML = `<div class="row"><div><b>${v}</b> — ${st ? NAMES[st] : "Not in the built-in list"}
+      <div class="dim">${on ? "Blocked" : "Not blocked"}</div></div>
+    <button class="btn ${on ? "" : "danger"}" onclick="toggle('${v}')">${on ? "Unblock" : "Block"}</button></div>`;
+}
+
+/* ---------- Calls ---------- */
+document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+  callFilter = b.dataset.f;
+  document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("on", x === b));
+  renderCalls();
+});
+function fmtNum(n) {
+  if (!n) return "Private / hidden";
+  let d = n.replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1);
+  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : n;
+}
+function fmtTime(t) {
+  return new Date(t).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function getCalls() { try { return JSON.parse(Android.getCalls(5000)); } catch (e) { console.error("getCalls " + e); return []; } }
+function renderCalls() {
+  const calls = getCalls().filter(c => callFilter === "all" || (callFilter === "blocked") === c.blocked);
+  $("calls").innerHTML = calls.length ? calls.slice(0, 500).map(c => {
+    const who = [c.contactName && "Contact: " + c.contactName, c.callerName && "Caller ID: " + c.callerName].filter(Boolean).join(" · ");
+    const where = c.state ? (NAMES[c.state] || c.state) : "";
+    return `<div class="call">
+      <div class="row"><span class="num">${esc(fmtNum(c.number))}</span>
+        <span class="tag ${c.blocked ? "b" : "a"}">${c.blocked ? "BLOCKED" : "ALLOWED"}</span></div>
+      <div class="meta">${esc(fmtTime(c.time))}${where ? " · " + esc(where) : ""}</div>
+      ${who ? `<div class="meta">${esc(who)}</div>` : ""}
+      <div class="meta">${esc(c.reason || "")}${c.verification ? " · Number check: " + esc(c.verification) : ""}</div>
+    </div>`;
+  }).join("") : '<div class="empty">No calls yet. New incoming calls will show up here.</div>';
+}
+function csvCell(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function shareCalls() {
+  const rows = [["Date/time", "Number", "Area code", "State", "Result", "Reason", "Caller ID name", "Contact name", "Number check", "Number shown"]];
+  for (const c of getCalls()) rows.push([fmtTime(c.time), c.number, c.area, c.state, c.blocked ? "Blocked" : "Allowed",
+    c.reason, c.callerName, c.contactName, c.verification, c.presentation]);
+  Android.share("Block 432 call history", rows.map(r => r.map(csvCell).join(",")).join("\n"));
+}
+function clearCalls() { if (confirm("Delete all call history from this app? Your phone's own call log is not affected.")) { Android.clearCalls(); renderCalls(); } }
+
+/* ---------- Log ---------- */
+function loadLog() {
+  const t = Android.getLog() || "(empty)";
+  const pre = $("log"); pre.textContent = t.length > 60000 ? "…(older lines hidden here; Share log includes everything)\n" + t.slice(-60000) : t;
+  pre.scrollTop = pre.scrollHeight;
+}
+function shareLog() {
+  load();
+  const head = `Block 432 debug log\nVersion: ${state.version}\nScreening role: ${state.hasRole}  Contacts: ${state.hasContacts}  Blocking on: ${state.enabled}\nBlocked codes (${blocked.size}): ${[...blocked].sort().join(" ")}\n\n`;
+  Android.share("Block 432 debug log", head + Android.getLog());
+}
+function clearLog() { if (confirm("Clear the debug log?")) { Android.clearLog(); loadLog(); } }
+
+window.onerror = (m, src, line) => { try { Android.log("JS error: " + m + " line " + line); } catch (e) {} };
+load(); renderHome();
+</script>
+</body>
+</html>
