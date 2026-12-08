@@ -112,6 +112,19 @@
       <label class="switch"><input type="checkbox" id="enabled"><span></span></label>
     </div>
     <div class="card">
+      <div class="row">
+        <div><div style="font-weight:600">Block private / hidden numbers</div>
+          <div class="dim">Calls showing "Private", "Unknown" or no number</div></div>
+        <label class="switch"><input type="checkbox" id="blockPrivate"><span></span></label>
+      </div>
+      <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <div><div style="font-weight:600">Block spoofed numbers</div>
+          <div class="dim" id="spoofNote">Any area code. Calls your carrier says failed its caller-number check</div></div>
+        <label class="switch"><input type="checkbox" id="blockSpoofed"><span></span></label>
+      </div>
+      <div class="dim" style="margin-top:12px">Saved contacts always ring.</div>
+    </div>
+    <div class="card">
       <div class="dim">Calls blocked</div>
       <div class="big" id="blockedCount">0</div>
       <div class="dim" id="lastBlocked"></div>
@@ -235,6 +248,9 @@ function renderHome() {
   $("setupList").innerHTML = (state.hasContacts ? "" : "• Allow Contacts access<br>") +
     (state.hasRole ? "" : "• Set Block 432 as your Caller ID &amp; spam app");
   $("enabled").checked = !!state.enabled;
+  $("blockPrivate").checked = !!state.blockPrivate;
+  $("blockSpoofed").checked = !!state.blockSpoofed;
+  if (state.canCheckSpoof === false) { $("blockSpoofed").disabled = true; $("spoofNote").textContent = "Needs Android 11 or newer"; }
   $("blockedCount").textContent = state.blockedCount || 0;
   $("lastBlocked").textContent = state.lastBlocked ? "Last blocked: " + fmtNum(state.lastBlocked) : "";
   const { out, other } = stateCounts();
@@ -248,6 +264,9 @@ function renderHome() {
   $("version").textContent = "Version " + (state.version || "?");
 }
 $("enabled").onchange = (e) => { Android.setEnabled(e.target.checked); load(); renderHome(); };
+for (const k of ["blockPrivate", "blockSpoofed"]) {
+  $(k).onchange = (e) => { Android.setOption(k, e.target.checked); load(); renderHome(); };
+}
 
 /* ---------- Map ---------- */
 function level(st) {
@@ -372,7 +391,7 @@ function loadLog() {
 }
 function shareLog() {
   load();
-  const head = `Block 432 debug log\nVersion: ${state.version}\nScreening role: ${state.hasRole}  Contacts: ${state.hasContacts}  Blocking on: ${state.enabled}\nBlocked codes (${blocked.size}): ${[...blocked].sort().join(" ")}\n\n`;
+  const head = `Block 432 debug log\nVersion: ${state.version}\nScreening role: ${state.hasRole}  Contacts: ${state.hasContacts}  Blocking on: ${state.enabled}  Block private: ${state.blockPrivate}  Block spoofed: ${state.blockSpoofed}\nBlocked codes (${blocked.size}): ${[...blocked].sort().join(" ")}\n\n`;
   Android.share("Block 432 debug log", head + Android.getLog());
 }
 function clearLog() { if (confirm("Clear the debug log?")) { Android.clearLog(); loadLog(); } }

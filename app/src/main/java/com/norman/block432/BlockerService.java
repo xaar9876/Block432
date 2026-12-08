@@ -37,28 +37,41 @@ public class BlockerService extends CallScreeningService {
             entry.state = entry.area != null ? Rules.codeToState(this).get(entry.area) : null;
 
             Set<String> codes = Rules.blockedCodes(this);
+            boolean hidden = number == null || number.isEmpty()
+                    || details.getHandlePresentation() != TelecomManager.PRESENTATION_ALLOWED;
+            boolean spoofFailed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    && details.getCallerNumberVerificationStatus() == Connection.VERIFICATION_STATUS_FAILED;
+            boolean areaBlocked = entry.area != null && codes.contains(entry.area);
+
             if (!Rules.enabled(this)) {
                 entry.reason = "Blocking switched off";
-            } else if (number == null || number.isEmpty()) {
-                entry.reason = "Hidden or private number (allowed)";
-            } else if (entry.area == null) {
-                entry.reason = "Not a US/Canada number (allowed)";
-            } else if (!codes.contains(entry.area)) {
-                entry.reason = "Area code " + entry.area + " not blocked";
+            } else if (hidden) {
+                if (Rules.blockPrivate(this)) {
+                    block = true;
+                    entry.reason = "Blocked: private/hidden number";
+                } else {
+                    entry.reason = "Hidden or private number (allowed)";
+                }
             } else {
+                // A saved contact always rings, whatever the other rules say.
                 Lookup contact = lookupContact(number);
                 entry.contactName = contact.name;
-                if (contact.error != null) {
-                    entry.reason = "Allowed: " + contact.error;
-                } else if (contact.found) {
+                if (contact.found) {
                     entry.reason = "Saved contact";
-                } else {
+                } else if (contact.error != null && (areaBlocked || spoofFailed)) {
+                    entry.reason = "Allowed: " + contact.error;
+                } else if (spoofFailed && Rules.blockSpoofed(this)) {
+                    block = true;
+                    entry.reason = "Blocked: failed carrier number check (likely spoofed)";
+                } else if (entry.area == null) {
+                    entry.reason = "Not a US/Canada number (allowed)";
+                } else if (areaBlocked) {
                     block = true;
                     entry.reason = "Blocked area code " + entry.area + (entry.state != null ? " (" + entry.state + ")" : "");
+                } else {
+                    entry.reason = "Area code " + entry.area + " not blocked"
+                            + (spoofFailed ? " (failed number check; spoof blocking is off)" : "");
                 }
-            }
-            if (entry.contactName == null && number != null && !block) {
-                entry.contactName = lookupContact(number).name;
             }
 
             DebugLog.i(this, "SCREEN", (block ? "BLOCK " : "ALLOW ") + number

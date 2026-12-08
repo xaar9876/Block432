@@ -70,7 +70,12 @@ public final class Rules {
         prefs(c).edit().putStringSet(KEY_CODES, new HashSet<>(codes)).apply();
     }
 
+    static final String KEY_BLOCK_PRIVATE = "block_private";
+    static final String KEY_BLOCK_SPOOFED = "block_spoofed";
+
     static boolean enabled(Context c) { return prefs(c).getBoolean(KEY_ENABLED, true); }
+    static boolean blockPrivate(Context c) { return prefs(c).getBoolean(KEY_BLOCK_PRIVATE, false); }
+    static boolean blockSpoofed(Context c) { return prefs(c).getBoolean(KEY_BLOCK_SPOOFED, false); }
 
     /** Returns the 3-digit area code of a US/Canada number, or null. */
     static String areaCode(String number) {

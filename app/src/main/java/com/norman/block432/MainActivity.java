@@ -153,6 +153,9 @@ public class MainActivity extends Activity {
                 o.put("hasRole", hasRole());
                 o.put("hasContacts", hasContacts());
                 o.put("enabled", Rules.enabled(MainActivity.this));
+                o.put("blockPrivate", Rules.blockPrivate(MainActivity.this));
+                o.put("blockSpoofed", Rules.blockSpoofed(MainActivity.this));
+                o.put("canCheckSpoof", Build.VERSION.SDK_INT >= Build.VERSION_CODES.R);
                 o.put("blockedCount", Rules.prefs(MainActivity.this).getInt(Rules.KEY_COUNT, 0));
                 o.put("lastBlocked", Rules.prefs(MainActivity.this).getString(Rules.KEY_LAST, ""));
                 o.put("codes", new JSONArray(Rules.blockedCodes(MainActivity.this)));
@@ -168,6 +171,16 @@ public class MainActivity extends Activity {
         public void setEnabled(boolean on) {
             Rules.prefs(MainActivity.this).edit().putBoolean(Rules.KEY_ENABLED, on).apply();
             DebugLog.i(MainActivity.this, "SETTINGS", "Blocking switched " + (on ? "ON" : "OFF"));
+        }
+
+        @JavascriptInterface
+        public void setOption(String key, boolean on) {
+            String k;
+            if ("blockPrivate".equals(key)) k = Rules.KEY_BLOCK_PRIVATE;
+            else if ("blockSpoofed".equals(key)) k = Rules.KEY_BLOCK_SPOOFED;
+            else { DebugLog.w(MainActivity.this, "BRIDGE", "Unknown option " + key); return; }
+            Rules.prefs(MainActivity.this).edit().putBoolean(k, on).apply();
+            DebugLog.i(MainActivity.this, "SETTINGS", key + " switched " + (on ? "ON" : "OFF"));
         }
 
         @JavascriptInterface
